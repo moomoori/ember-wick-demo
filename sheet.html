@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orders sheet · Ember &amp; Wick (concept demo)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body{background:#f3f4f6;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.app{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
+.title{display:flex;align-items:center;gap:14px;padding:10px 16px 6px}
+.title .ic{width:36px;height:36px;border-radius:8px;background:#188038;display:grid;place-items:center;flex:none}
+.title .ic svg{width:20px;height:20px}
+.title h1{font-size:18px;font-weight:500;margin:0;color:#1f1f1f}
+.title p{margin:0;font-size:12.5px;color:#5f6368}
+.title .live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#188038;font-weight:600;background:#e6f4ea;padding:5px 10px;border-radius:99px}
+.title .live i{width:7px;height:7px;border-radius:50%;background:#188038;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.tools{display:flex;gap:8px;align-items:center;padding:6px 16px 10px;border-bottom:1px solid #e0e3e7;flex-wrap:wrap}
+.seg{display:flex;border:1px solid #dadce0;border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:13px;color:#3c4043}
+.seg button+button{border-left:1px solid #dadce0}
+.seg button[aria-pressed=true]{background:#e8f0fe;color:#1a56c4;font-weight:600}
+.tools input[type=search]{height:32px;border:1px solid #dadce0;border-radius:8px;padding:0 10px;font-size:13px;width:200px}
+.tools label{font-size:13px;color:#3c4043;display:flex;align-items:center;gap:6px}
+.tools .exp{margin-left:auto;height:32px;border:1px solid #dadce0;border-radius:8px;background:#fff;padding:0 12px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.fx{display:flex;align-items:center;border-bottom:1px solid #e0e3e7;font-size:13px;height:32px}
+.fx .ref{width:72px;text-align:center;border-right:1px solid #e0e3e7;color:#3c4043;font-weight:500;height:100%;display:grid;place-items:center}
+.fx .f{padding:0 10px;color:#5f6368;font-style:italic}
+.fx code{font:500 13px "Roboto Mono",monospace;color:#1f1f1f;font-style:normal}
+.grid{flex:1;overflow:auto;min-height:0}
+table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:1240px;width:100%}
+th,td{border-right:1px solid #e3e5e8;border-bottom:1px solid #e3e5e8;padding:0 8px;height:30px;white-space:nowrap;text-align:left}
+thead th{position:sticky;background:#f8f9fa;color:#5f6368;font-weight:500;z-index:2}
+thead tr.letters th{top:0;height:22px;font-size:11px;text-align:center}
+thead tr.names th{top:22px;color:#1f1f1f;font-weight:600;background:#eef5ef}
+tr.sum td{position:sticky;top:52px;background:#fffbea;font-weight:700;z-index:1}
+.rn{position:sticky;left:0;background:#f8f9fa;color:#5f6368;text-align:center;width:44px;min-width:44px;font-size:11px;z-index:1}
+thead .rn{z-index:3}
+tr.sum .rn{z-index:2;background:#fff3c4}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:"Roboto Mono",monospace;font-size:12.5px}
+td.neg{color:#c5221f}
+td.pos{color:#137333}
+td.calc{background:#fbfcfd}
+tbody td{cursor:cell}
+td.sel{outline:2px solid #1a73e8;outline-offset:-2px}
+tr.new td{background:#e8f5e9}
+tr.new td.rn{background:#c8e6c9}
+tr.flash td{animation:fl 1.6s ease 2}
+@keyframes fl{50%{background:#b9f6ca}}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;color:#137333;background:#ceead6;border-radius:4px;padding:1px 5px;margin-left:6px;font-family:Inter,sans-serif}
+.tabs{display:flex;align-items:stretch;gap:2px;background:#f1f3f4;border-top:1px solid #dadce0;padding:0 12px;height:38px}
+.tabs button{border:0;background:none;padding:0 16px;font-size:13px;color:#3c4043;border-top:3px solid transparent}
+.tabs button[aria-selected=true]{background:#fff;color:#188038;font-weight:600;border-top-color:#188038}
+.tabs .note{margin-left:auto;align-self:center;font-size:12px;color:#5f6368}
+.tabs .note a{color:#1a56c4}
+#prod{display:none;padding:24px}
+#prod table{min-width:0;width:auto}
+#prod td,#prod th{padding:0 14px;height:34px}
+@media (max-width:640px){.title .live{white-space:nowrap;font-size:11px}.title h1{font-size:16px}.title p,.tabs .note{display:none}.tools input[type=search]{width:130px}.tools label{display:none}}
+</style>
+</head>
+<body>
+<div class="demo"><span><b>Concept demo</b> · every store order lands here automatically</span>
+  <nav class="steps" aria-label="Demo screens"><a href="index.html"><i>1</i>Store</a><a href="sheet.html" aria-current="page"><i>2</i>Orders sheet</a><a href="dashboard.html"><i>3</i>Dashboard</a></nav>
+</div>
+<div class="app">
+  <div class="title">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3h10l4 4v14H5Z" opacity=".95"/><path d="M8 11h8v1.6H8zm0 3h8v1.6H8zm0 3h5v1.6H8z" fill="#188038"/></svg></span>
+    <div><h1>Ember &amp; Wick — Orders 2026</h1><p>Rows are added by the website. Cost, fees, ad spend and profit are calculated per order.</p></div>
+    <span class="live"><i></i>Synced with store</span>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Date range"><button data-r="1" aria-pressed="false">Today</button><button data-r="7" aria-pressed="true">7 days</button><button data-r="14" aria-pressed="false">14 days</button></div>
+    <input type="search" id="q" placeholder="Search name, city, product" aria-label="Search orders">
+    <label><input type="checkbox" id="onlyStore"> Only orders from the demo store</label>
+    <button class="exp" id="exp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Export CSV</button>
+  </div>
+  <div class="fx"><span class="ref" id="ref">K3</span><span class="f">fx&nbsp;&nbsp;<code id="fx"></code></span></div>
+  <div class="grid" id="sheet"><table aria-label="Orders"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div id="prod"></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="orders">Orders</button><button role="tab" aria-selected="false" data-tab="products">Products &amp; costs</button><span class="note">Place an order on the <a href="index.html">store</a> and it appears here at the top.</span></div>
+</div>
+
+<script src="store.js"></script>
+<script>
+const $ = s => document.querySelector(s), M = v => EW.money(v), P = EW.PRODUCTS;
+const COLS = [
+  ["Order", o => o.id], ["Date & time", o => new Date(o.ts).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })],
+  ["Customer", o => o.name], ["City", o => o.city], ["Items", o => EW.itemsText(o)],
+  ["Revenue", o => o.total, 1], ["Product cost", o => -o.cogs, 1], ["Fulfilment", o => -o.fulfil, 1], ["Card fee", o => -o.fee, 1], ["Ad spend", o => -o.ad, 1],
+  ["Profit", o => o.profit, 1, "calc"], ["Margin", o => o.total ? o.profit / o.total : 0, 2, "calc"],
+];
+const L = i => String.fromCharCode(65 + i);
+const FX = { 5: r => `=SUM(Store!items_${r})+shipping`, 6: r => `=-SUMPRODUCT(qty,unit_cost)`, 7: () => `=-6.80`, 8: r => `=-ROUND(F${r}*2.9%+0.30,2)`, 9: r => `=-daily_ad_spend/orders_that_day`, 10: r => `=F${r}+G${r}+H${r}+I${r}+J${r}`, 11: r => `=K${r}/F${r}` };
+let range = 7, rows = [], newIds = new Set();
+const fmt = (v, kind) => kind === 2 ? (v * 100).toFixed(1) + "%" : M(v);
+function data() {
+  const all = EW.all(), from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (range - 1));
+  const q = $("#q").value.trim().toLowerCase();
+  newIds = new Set(all.filter(o => o.source === "store").map(o => o.id));
+  return all.filter(o => o.ts >= +from && (!$("#onlyStore").checked || o.source === "store") && (!q || (o.name + o.city + EW.itemsText(o)).toLowerCase().includes(q)));
+}
+function render() {
+  rows = data();
+  $("#th").innerHTML = `<tr class="letters"><th class="rn"></th>${COLS.map((c, i) => `<th>${L(i)}</th>`).join("")}</tr><tr class="names"><th class="rn">1</th>${COLS.map(c => `<th>${c[0]}</th>`).join("")}</tr>`;
+  const sum = i => rows.reduce((a, o) => a + COLS[i][1](o), 0), rev = sum(5), prof = sum(10);
+  const sumRow = `<tr class="sum"><td class="rn">2</td><td>TOTAL</td><td>${rows.length} orders</td><td></td><td></td><td></td>${[5,6,7,8,9,10].map(i => `<td class="num ${i === 10 ? (prof < 0 ? "neg" : "pos") : ""}" data-c="${i}" data-r="2">${M(sum(i))}</td>`).join("")}<td class="num" data-c="11" data-r="2">${rev ? (prof / rev * 100).toFixed(1) : "0.0"}%</td></tr>`;
+  $("#tb").innerHTML = sumRow + rows.map((o, k) => `<tr class="${newIds.has(o.id) ? "new" : ""}" id="${o.id}"><td class="rn">${k + 3}</td>${COLS.map((c, i) => { const v = c[1](o); return `<td data-c="${i}" data-r="${k + 3}" class="${c[2] ? "num" : ""} ${c[3] || ""} ${i === 10 ? (v < 0 ? "neg" : "pos") : ""}">${c[2] ? fmt(v, c[2]) : v}${i === 0 && newIds.has(o.id) ? '<span class="pill">NEW</span>' : ""}</td>`; }).join("")}</tr>`).join("");
+  select(document.querySelector('td[data-c="10"][data-r="3"]') || document.querySelector('td[data-c="10"]'));
+}
+function select(td) {
+  if (!td) return;
+  document.querySelectorAll("td.sel").forEach(x => x.classList.remove("sel"));
+  td.classList.add("sel");
+  const c = +td.dataset.c, r = +td.dataset.r;
+  $("#ref").textContent = L(c) + r;
+  $("#fx").textContent = r === 2 ? (c === 11 ? "=K2/F2" : `=SUM(${L(c)}3:${L(c)}${rows.length + 2})`) : FX[c] ? FX[c](r) : td.textContent;
+}
+$("#tb").onclick = e => { const td = e.target.closest("td[data-c]"); if (td) select(td); };
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { range = +b.dataset.r; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+$("#q").oninput = render; $("#onlyStore").onchange = render;
+$("#exp").onclick = () => {
+  const esc = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const csv = [COLS.map(c => c[0]).join(",")].concat(rows.map(o => COLS.map(c => { const v = c[1](o); return esc(typeof v === "number" ? v.toFixed(c[2] === 2 ? 4 : 2) : v); }).join(","))).join("\n");
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "ember-wick-orders.csv" }); a.click(); URL.revokeObjectURL(a.href);
+};
+// products tab
+$("#prod").innerHTML = `<table><thead><tr class="names"><th>Product</th><th>Price</th><th>Unit cost</th><th>Gross margin</th></tr></thead><tbody>${Object.values(P).map(p => `<tr><td>${p.name}</td><td class="num">${M(p.price)}</td><td class="num">${M(p.cost)}</td><td class="num">${((p.price - p.cost) / p.price * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table><p style="color:#5f6368;font-size:13px;margin-top:14px">Change a cost here and every order's profit recalculates. Shipping charged: $5.95 under $60, free above. Fulfilment (box + postage): $6.80 per order.</p>`;
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); const o = b.dataset.tab === "orders"; $("#sheet").style.display = o ? "" : "none"; $("#prod").style.display = o ? "none" : "block"; });
+render();
+// arriving from the store: highlight that order
+const hit = location.hash && document.getElementById(location.hash.slice(1));
+if (hit) { hit.classList.add("flash"); hit.scrollIntoView({ block: "center" }); select(hit.querySelector('td[data-c="10"]')); }
+addEventListener("storage", render); // another tab placed an order
+</script>
+</body>
+</html>

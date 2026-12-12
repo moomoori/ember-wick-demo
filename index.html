@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ember &amp; Wick · Hand-poured soy candles (concept demo)</title>
+<meta property="og:title" content="Ember &amp; Wick: store → orders sheet → profit dashboard (concept demo)">
+<meta property="og:description" content="Place a test order and watch it land in the sheet and the dashboard.">
+<meta property="og:image" content="https://moomoori.github.io/ember-wick-demo/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Concept demo store for a fictional candle brand: bundle offer, free-shipping bar, one-step checkout. Orders flow into a live orders sheet and profit dashboard.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:99px;border:0;font-weight:600;font-size:16px;text-decoration:none;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.main{background:var(--ember);color:#fff;box-shadow:0 12px 24px -12px rgba(196,86,43,.8)}
+.btn.main:hover{background:var(--ember-d)}
+.btn.ghost{background:transparent;border:1px solid #d9cdbd}
+.sample{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--ember);background:#f6e2d6;border-radius:99px;padding:3px 8px;vertical-align:middle}
+
+header.top{position:sticky;top:0;z-index:40;background:rgba(247,241,232,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;height:66px;gap:32px}
+.logo{font:600 22px/1 var(--serif);letter-spacing:-.02em;text-decoration:none}
+.logo span{color:var(--ember)}
+nav.links{display:flex;gap:26px;font-size:15px;color:var(--sub)}
+nav.links a{text-decoration:none}nav.links a:hover{color:var(--ink)}
+.cartbtn{margin-left:auto;display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:99px;border:1px solid #d9cdbd;background:var(--paper);font-weight:600;font-size:14px}
+.cartbtn svg{width:18px;height:18px}
+.cartbtn b{min-width:20px;height:20px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+
+/* hero */
+.hero{padding:56px 0 72px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--ember);text-transform:uppercase}
+.hero h1{font:600 clamp(40px,5.2vw,68px)/1.04 var(--serif);letter-spacing:-.035em;margin:16px 0 0}
+.hero h1 em{font-style:italic;color:var(--ember)}
+.hero p.lead{font-size:18px;color:var(--sub);margin:20px 0 0;max-width:480px}
+.offer{margin-top:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.offer .price{font:600 30px/1 var(--serif)}
+.offer .price s{font:400 18px var(--sans);color:var(--mute);margin-left:8px}
+.offer .tag{background:var(--gold);color:var(--ink);font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px}
+.hero .acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.trust{display:flex;gap:22px;margin-top:28px;font-size:14px;color:var(--sub);flex-wrap:wrap}
+.trust span{display:flex;align-items:center;gap:7px}
+.trust svg{width:18px;height:18px;stroke:var(--sage);fill:none;stroke-width:2}
+.stage{position:relative;aspect-ratio:1/1;max-width:540px;justify-self:end;width:100%}
+.stage .glow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 50% 55%,#f8dcae 0,#f2c98c 35%,rgba(242,201,140,0) 70%)}
+.stage .shelf{position:absolute;left:4%;right:4%;bottom:15%;height:16px;border-radius:8px;background:linear-gradient(#b98a5e,#9c7048);box-shadow:0 24px 40px -18px rgba(70,40,20,.6)}
+.stage .c{position:absolute;bottom:calc(15% + 12px)}
+.stage .c1{left:8%;width:30%}.stage .c2{left:33%;width:36%;z-index:2}.stage .c3{right:6%;width:28%}
+.flame{transform-origin:60px 28px;animation:flick 2.4s ease-in-out infinite alternate}
+@keyframes flick{40%{transform:scale(1.04,.96) rotate(-1.5deg)}100%{transform:scale(.97,1.05) rotate(1.5deg)}}
+.stage .note{position:absolute;top:8%;left:0;background:var(--paper);border-radius:16px;padding:12px 16px;box-shadow:0 20px 40px -20px rgba(60,30,10,.4);font-size:13px;color:var(--sub);line-height:1.45;max-width:210px}
+.stage .note b{display:block;color:var(--ink);font-size:15px}
+
+/* shop */
+section{padding:88px 0;scroll-margin-top:70px}
+h2{font:600 clamp(30px,3.4vw,44px)/1.15 var(--serif);letter-spacing:-.03em;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.head p{color:var(--sub);margin:0;max-width:420px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 44px -26px rgba(70,40,20,.45)}
+.card .pic{aspect-ratio:1/1;display:grid;place-items:center;position:relative;background:var(--tone)}
+.card .pic svg{width:62%}
+.card .badge{position:absolute;top:12px;left:12px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:99px}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.card h3{margin:0;font:600 19px/1.3 var(--serif)}
+.card .notes{font-size:13.5px;color:var(--sub);margin:4px 0 0;flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.card .pr{font-weight:700;font-size:17px}
+.card .pr s{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.add{height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:14px}
+.add:hover{background:#3b2d23}
+.card.best{border:2px solid var(--gold)}
+
+/* why it sells strip */
+.why{background:var(--ink);color:#f2e9dc}
+.why .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.why b{display:block;font:600 22px/1.3 var(--serif);color:#fff;margin-bottom:6px}
+.why p{margin:0;color:#c9bba9;font-size:15px}
+
+/* reviews */
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.rev{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px}
+.rev .st{color:var(--gold);letter-spacing:2px}
+.rev p{margin:10px 0 14px;font-size:15.5px}
+.rev small{color:var(--mute)}
+.faq{max-width:760px;margin:30px auto 0}
+.faq details{border-bottom:1px solid var(--line);padding:16px 4px}
+.faq summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.faq summary::after{content:"+";color:var(--ember);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:10px 0 0;color:var(--sub)}
+footer{background:#1a130e;color:#a99a89;padding:40px 0 120px;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer .logo{color:#fff}
+
+/* cart drawer */
+.scrim{position:fixed;inset:0;background:rgba(30,20,12,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);z-index:61;transform:translateX(102%);transition:transform .3s ease,visibility 0s .3s;visibility:hidden;display:flex;flex-direction:column}
+.drawer.on{transform:none;visibility:visible;transition:transform .3s ease;box-shadow:-30px 0 60px -30px rgba(0,0,0,.4)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:22px;margin:0}
+.x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px;line-height:1}
+.ship{padding:16px 22px;background:#fbf3e7;font-size:14px}
+.ship .bar{height:8px;border-radius:9px;background:#efe2cf;margin-top:8px;overflow:hidden}
+.ship .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--ember));transition:width .35s}
+.lines{flex:1;overflow:auto;padding:8px 22px}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #f2ebe1}
+.line .th{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:var(--tone)}
+.line .th svg{width:40px}
+.line b{display:block;font-size:15px}
+.line span{font-size:13px;color:var(--sub)}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;height:34px}
+.qty button{width:30px;height:100%;border:0;background:none;font-size:16px;color:var(--sub)}
+.qty output{width:22px;text-align:center;font-weight:600;font-size:14px}
+.upsell{margin:14px 0;border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:14px}
+.upsell button{margin-left:auto;height:34px;padding:0 12px;border-radius:99px;border:0;background:var(--gold);font-weight:700;font-size:13px;white-space:nowrap}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.df{border-top:1px solid var(--line);padding:16px 22px calc(18px + env(safe-area-inset-bottom))}
+.sumrow{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin:3px 0}
+.sumrow.t{font-size:18px;color:var(--ink);font-weight:700;margin-top:8px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fields input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:15px}
+.fields input[aria-invalid=true]{border-color:#c63d2f}
+.err{color:#c63d2f;font-size:13px;min-height:18px;margin-top:4px}
+.df .btn{width:100%;margin-top:4px}
+.done{padding:40px 24px;text-align:center}
+.done:focus{outline:none}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#e4efe7;display:grid;place-items:center;margin:0 auto}
+.done h3{font:600 26px/1.3 var(--serif);margin:16px 0 4px}
+.done p{color:var(--sub);margin:0}
+.done .next{margin-top:24px;display:grid;gap:10px;text-align:left}
+.done .next a{display:flex;align-items:center;gap:12px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.done .next a i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ember);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.done .next a b{display:block;font-size:15px}
+.done .next a span{font-size:13px;color:var(--sub)}
+
+.mbar{display:none}
+@media (max-width:980px){
+  nav.links{display:none}
+  .hero .wrap{grid-template-columns:1fr}
+  .stage{order:-1;justify-self:center;max-width:420px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .why .wrap,.revs{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 20px}
+  header.top .wrap{height:58px}
+  .hero{padding:16px 0 56px}
+  .stage{max-width:300px;margin-bottom:-10px}
+  .stage .note{display:none}
+  .hero h1{font-size:40px}
+  .hero p.lead{font-size:16px}
+  .hero .acts .btn{flex:1}
+  .grid{gap:12px}
+  .card .body{padding:12px 12px 14px}
+  .card h3{font-size:16px}
+  .card .notes{display:none}
+  .card .row{flex-direction:column;align-items:stretch;gap:8px}
+  section{padding:64px 0}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:10px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,249,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+  .mbar div{font-size:13px;color:var(--sub);line-height:1.3}
+  .mbar div b{display:block;color:var(--ink);font-size:15px}
+  .mbar .btn{margin-left:auto;height:46px;padding:0 18px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo"><span><b>Concept demo</b> · fictional brand, sample data</span>
+  <nav class="steps" aria-label="Demo screens"><a href="index.html" aria-current="page"><i>1</i>Store</a><a href="sheet.html"><i>2</i>Orders sheet</a><a href="dashboard.html"><i>3</i>Dashboard</a></nav>
+</div>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="#">Ember <span>&amp;</span> Wick</a>
+  <nav class="links" aria-label="Main"><a href="#shop">Shop</a><a href="#why">Why soy</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a></nav>
+  <button class="cartbtn" id="openCart" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart <b id="cartCount">0</b></button>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="eyebrow">Hand-poured soy candles</span>
+    <h1>Make the house smell like <em>home</em> again.</h1>
+    <p class="lead">Three slow-burning scents, poured in small batches. Light one tonight — or gift all three and save $17.</p>
+    <div class="offer"><span class="price">$69 <s>$86</s></span><span class="tag">Trio Gift Set · Free shipping</span></div>
+    <div class="acts"><button class="btn main" data-add="trio">Add the Trio to cart</button><a class="btn ghost" href="#shop">Shop single scents</a></div>
+    <div class="trust">
+      <span><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Free shipping over $60</span>
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>50+ hour burn</span>
+      <span><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>30-day returns</span>
+    </div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="glow"></div><div class="shelf"></div>
+    <div class="c c1" id="h1"></div><div class="c c2" id="h2"></div><div class="c c3" id="h3"></div>
+    <div class="note"><b>Most gifted this month</b>The Trio sells out before the holidays — it's 36% of orders.</div>
+  </div>
+</div></section>
+
+<section id="shop"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">Shop</span><h2>Pick your scent</h2></div><p>Every candle is 9 oz of pure soy wax with a cotton wick. Spend $60 and shipping is on us.</p></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="why" id="why"><div class="wrap">
+  <div><b>Clean, even burn</b><p>Soy wax burns cooler and slower than paraffin, so one jar lasts 50+ hours.</p></div>
+  <div><b>Scent you can actually smell</b><p>We use 10% fragrance load — enough to fill a living room, not just the shelf.</p></div>
+  <div><b>Ready to gift</b><p>The Trio arrives in a recycled gift box with a handwritten card, at no extra cost.</p></div>
+</div></section>
+
+<section id="reviews"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">Reviews <span class="sample">Sample</span></span><h2>“It smells like a cabin weekend.”</h2></div><p>Reviews on this demo are placeholders. On a real store, only verified customer reviews are shown.</p></div>
+  <div class="revs">
+    <div class="rev"><div class="st" aria-label="5 out of 5">★★★★★</div><p>Cedar Hearth is my evening ritual now. It fills the whole room and burns so evenly.</p><small>Sample review · Cedar Hearth</small></div>
+    <div class="rev"><div class="st" aria-label="5 out of 5">★★★★★</div><p>Bought the Trio as a housewarming gift and ended up ordering one for myself.</p><small>Sample review · Trio Gift Set</small></div>
+    <div class="rev"><div class="st" aria-label="4 out of 5">★★★★☆</div><p>Sea Salt Linen is fresh without being soapy. Would love a bigger size.</p><small>Sample review · Sea Salt Linen</small></div>
+  </div>
+  <div class="faq" id="faq">
+    <details><summary>How long does shipping take?</summary><p>Orders ship within 2 business days. Most arrive in 3–5 days.</p></details>
+    <details><summary>Can I add a gift note?</summary><p>Yes — every Trio includes a handwritten card. Add your message at checkout.</p></details>
+    <details><summary>What if I don't like the scent?</summary><p>Return it within 30 days, even if you've burned it once.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div><span class="logo">Ember &amp; Wick</span><p>Fictional brand built as a website concept demo.<br>Products, prices and reviews are examples.</p></div><p>Store → Orders sheet → Profit dashboard</p></div></footer>
+
+<div class="mbar"><div>Trio Gift Set<b>$69 · save $17</b></div><button class="btn main" data-add="trio">Add to cart</button></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="dh"><h2 id="cartTitle">Your cart</h2><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
+  <div id="cartBody"></div>
+</aside>
+
+<script src="store.js"></script>
+<script>
+const $ = s => document.querySelector(s), P = EW.PRODUCTS, M = v => EW.money(v);
+const TONE = { cedar: "#f1e1d0", fig: "#ead9e0", sea: "#e1ebe8", trio: "#f5e6c6" };
+$("#h1").innerHTML = candle(P.sea.wax, "Sea Salt");
+$("#h2").innerHTML = candle(P.cedar.wax, "Cedar Hearth");
+$("#h3").innerHTML = candle(P.fig.wax, "Fig & Smoke");
+
+const order = ["trio","cedar","fig","sea"];
+const trioPic = () => `<div style="display:flex;align-items:flex-end;width:80%">${["sea","cedar","fig"].map((k, i) => `<div style="flex:1;margin:0 -6%;${i === 1 ? "z-index:1;transform:scale(1.12)" : ""}">${candle(P[k].wax, P[k].name.split(" ")[0])}</div>`).join("")}</div>`;
+$("#grid").innerHTML = order.map(k => { const p = P[k]; return `<article class="card${k === "trio" ? " best" : ""}"><div class="pic" style="--tone:${TONE[k]}">${k === "trio" ? `<span class="badge">Best value</span>` + trioPic() : candle(p.wax, p.name.split(" ")[0])}</div><div class="body"><h3>${p.name}</h3><p class="notes">${p.notes}</p><div class="row"><span class="pr">${M(p.price).replace(".00", "")}${p.save ? `<s>${M(p.price + p.save).replace(".00", "")}</s>` : ""}</span><button class="add" data-add="${k}">Add to cart</button></div></div></article>`; }).join("");
+
+// cart state
+const cart = { cedar: 0, fig: 0, sea: 0, trio: 0 };
+let view = "cart", last = null;
+const items = () => order.filter(k => cart[k]).map(k => ({ sku: k, qty: cart[k] }));
+function open() { $("#scrim").classList.add("on"); $("#drawer").classList.add("on"); setTimeout(() => $("#closeCart").focus(), 50); }
+function close() { $("#scrim").classList.remove("on"); $("#drawer").classList.remove("on"); if (view === "done") { view = "cart"; render(); } }
+function render() {
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  $("#cartCount").textContent = n;
+  if (view === "done") {
+    $("#cartBody").innerHTML = `<div class="done" tabindex="-1"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3c8a5a" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div><h3>Order ${last.id} placed</h3><p>${M(last.total)} · ${EW.itemsText(last)}</p><p style="font-size:13px;margin-top:6px;color:var(--mute)">Demo only — no payment was taken.</p>
+    <div class="next"><a href="sheet.html#${last.id}"><i>2</i><div><b>See it in the orders sheet</b><span>Your order is already logged, with cost and profit</span></div></a><a href="dashboard.html"><i>3</i><div><b>See today on the dashboard</b><span>Revenue, profit and best sellers update live</span></div></a></div></div>`;
+    $("#cartBody .done").focus(); return;
+  }
+  if (!n) { $("#cartBody").innerHTML = `<div class="lines"><div class="empty">Your cart is empty.<br><br><button class="btn main" data-add="trio" style="height:44px">Add the Trio — $69</button></div></div>`; return; }
+  const t = EW.totals(items()), left = EW.FREE_SHIP - t.subtotal;
+  // the upsell that pushes the order over free shipping, if one exists
+  const up = left > 0 ? ["sea","cedar","fig"].find(k => P[k].price >= left) : null;
+  $("#cartBody").innerHTML = `<div class="ship" aria-live="polite">${left > 0 ? `You're <b>${M(left)}</b> away from free shipping` : `<b>You've unlocked free shipping</b>`}<div class="bar"><i style="width:${Math.min(100, t.subtotal / EW.FREE_SHIP * 100)}%"></i></div></div>
+  <div class="lines">${items().map(({ sku, qty }) => `<div class="line"><span class="th" style="--tone:${TONE[sku]}">${candle(P[sku].wax, "")}</span><div><b>${P[sku].name}</b><span>${M(P[sku].price)}</span></div><div class="qty"><button data-q="${sku}" data-d="-1" aria-label="Remove one ${P[sku].name}">−</button><output>${qty}</output><button data-q="${sku}" data-d="1" aria-label="Add one ${P[sku].name}">+</button></div></div>`).join("")}
+  ${up ? `<div class="upsell"><span>Add <b>${P[up].name}</b> (${M(P[up].price)}) and shipping is free.</span><button data-add="${up}">Add</button></div>` : ""}</div>
+  <form class="df" id="co" novalidate>
+    <div class="sumrow"><span>Subtotal</span><span>${M(t.subtotal)}</span></div>
+    <div class="sumrow"><span>Shipping</span><span>${t.shipping ? M(t.shipping) : "Free"}</span></div>
+    <div class="sumrow t"><span>Total</span><span>${M(t.total)}</span></div>
+    <div class="fields"><input id="nm" placeholder="Full name" autocomplete="name" aria-label="Full name"><input id="ct" placeholder="City" autocomplete="address-level2" aria-label="City"></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn main" type="submit">Place demo order · ${M(t.total)}</button>
+  </form>`;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-add]"); if (a) { cart[a.dataset.add]++; view = "cart"; render(); open(); return; }
+  const q = e.target.closest("[data-q]"); if (q) { cart[q.dataset.q] = Math.max(0, cart[q.dataset.q] + +q.dataset.d); render(); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "co") return; e.preventDefault();
+  const nm = $("#nm").value.trim(), ct = $("#ct").value.trim();
+  $("#nm").setAttribute("aria-invalid", nm.length < 2); $("#ct").setAttribute("aria-invalid", ct.length < 2);
+  if (nm.length < 2 || ct.length < 2) { $("#err").textContent = "Please add your name and city."; (nm.length < 2 ? $("#nm") : $("#ct")).focus(); return; }
+  last = EW.addOrder(cart, { name: nm, city: ct });
+  for (const k in cart) cart[k] = 0;
+  view = "done"; render();
+});
+$("#openCart").onclick = () => { render(); open(); };
+$("#closeCart").onclick = close; $("#scrim").onclick = close;
+addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+render();
+// screenshot helpers: #cart opens a cart one item short of free shipping, #ordered shows the success state
+if (/cart|ordered/.test(location.hash)) { cart.cedar = 1; render(); open(); if (/ordered/.test(location.hash)) { cart.fig = 1; render(); $("#nm").value = "Mia R."; $("#ct").value = "Austin, TX"; $("#co").requestSubmit(); } }
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profit dashboard · Ember &amp; Wick (concept demo)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.viz-root{--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#ececec;--series-1:#257de0;--series-3:#00b894;--muted-bar:#a9c9ef}
+body{background:#f4f1ec}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;gap:16px;padding:26px 0 18px;flex-wrap:wrap}
+.top h1{font:600 28px/1.2 var(--serif);margin:0;letter-spacing:-.02em}
+.top p{margin:2px 0 0;color:var(--sub);font-size:14px}
+.filters{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:7px;font-size:14px;color:var(--sub);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi span{font-size:13px;color:var(--text-secondary);font-weight:500}
+.kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--text-primary)}
+.kpi small{font-size:12.5px;font-weight:600;display:block;margin-top:2px;color:var(--text-secondary);white-space:nowrap}
+.kpi small.up{color:#137333}.kpi small.down{color:#c5221f}
+.kpi.hero{background:var(--ink);border-color:var(--ink)}
+.kpi.hero span,.kpi.hero small{color:#cdbfae}.kpi.hero b{color:#fff}.kpi.hero small.up{color:#8fe0a8}.kpi.hero small.down{color:#ffb4a8}
+.row{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+.panel{background:var(--surface-1);border:1px solid var(--line);border-radius:16px;padding:18px 20px;position:relative;min-width:0}
+.panel h2{font-size:15px;font-weight:600;margin:0}
+.panel .cap{font-size:12.5px;color:var(--text-secondary);margin:2px 0 0}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--text-secondary);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg.chart{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}
+svg.chart text{font:500 11px Inter,sans-serif;fill:var(--text-secondary)}
+svg.chart .lbl{fill:var(--text-primary);font-weight:600}
+.hit{fill:transparent;cursor:pointer}
+.tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;opacity:0;transition:opacity .12s;z-index:9;white-space:nowrap}
+.tip b{font-weight:600}
+.ins{display:grid;gap:10px;margin-top:12px}
+.in{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#faf7f2;font-size:14px}
+.in i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:15px;background:#fff;border:1px solid var(--line)}
+.in b{display:block}
+.in span{color:var(--sub);font-size:13px}
+.feed{list-style:none;margin:10px 0 0;padding:0}
+.feed li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1ece4;font-size:13.5px}
+.feed li span{color:var(--sub)}
+.feed .new{font-size:10.5px;font-weight:700;color:#137333;background:#ceead6;border-radius:4px;padding:1px 5px;margin-left:6px}
+details.tbl{margin-top:12px;font-size:13px}
+details.tbl summary{cursor:pointer;color:var(--sub)}
+details.tbl table{border-collapse:collapse;margin-top:8px;width:100%}
+details.tbl td,details.tbl th{border-bottom:1px solid #f1ece4;padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums}
+details.tbl td:first-child,details.tbl th:first-child{text-align:left}
+footer{color:var(--mute);font-size:12.5px;padding:22px 0 40px;text-align:center}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.row{grid-template-columns:1fr}}
+@media (max-width:600px){.wrap{padding:0 14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:14px}.kpi small{white-space:normal}#cDay text,#cHour text{font-size:22px}.kpi b{font-size:22px}.filters{margin-left:0;width:100%}.top h1{font-size:23px}}
+</style>
+</head>
+<body class="viz-root">
+<div class="demo"><span><b>Concept demo</b> · sample data + your demo orders</span>
+  <nav class="steps" aria-label="Demo screens"><a href="index.html"><i>1</i>Store</a><a href="sheet.html"><i>2</i>Orders sheet</a><a href="dashboard.html" aria-current="page"><i>3</i>Dashboard</a></nav>
+</div>
+<main class="wrap">
+  <div class="top">
+    <div><h1>How the store is doing</h1><p id="sub">Revenue, real profit after every cost, and what sells — from the orders sheet.</p></div>
+    <div class="filters"><div class="seg" role="group" aria-label="Date range"><button data-r="1" aria-pressed="false">Today</button><button data-r="7" aria-pressed="true">Last 7 days</button><button data-r="14" aria-pressed="false">Last 14 days</button></div></div>
+  </div>
+  <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+  <div class="row">
+    <section class="panel"><h2>Revenue and profit by day</h2><p class="cap">Profit = revenue − product cost − fulfilment − card fees − ad spend</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Revenue</span><span><i style="background:var(--series-3)"></i>Profit</span></div>
+      <svg class="chart" id="cDay" viewBox="0 0 720 250" role="img" aria-label="Revenue and profit by day"></svg>
+      <details class="tbl"><summary>View as table</summary><div id="tDay"></div></details>
+    </section>
+    <section class="panel"><h2>What's working</h2><p class="cap">Calculated from the same orders</p><div class="ins" id="ins"></div></section>
+  </div>
+  <div class="row">
+    <section class="panel"><h2>Orders by hour of day</h2><p class="cap">When customers buy — schedule ads and posts for the peak</p>
+      <svg class="chart" id="cHour" viewBox="0 0 720 220" role="img" aria-label="Orders by hour of day"></svg>
+      <details class="tbl"><summary>View as table</summary><div id="tHour"></div></details>
+    </section>
+    <section class="panel"><h2>Revenue by product</h2><p class="cap">Share of revenue in this period</p>
+      <svg class="chart" id="cProd" viewBox="0 0 420 200" role="img" aria-label="Revenue by product"></svg>
+      <h2 style="margin-top:14px">Latest orders</h2><ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+  <footer>Fictional brand. Sample orders are generated; orders you place on the demo store are added on top. Ad spend is sample data.</footer>
+</main>
+<div class="tip" id="tip" role="status"></div>
+
+<script src="store.js"></script>
+<script>
+const $ = s => document.querySelector(s), M = (v, d = 0) => EW.money(v, d), P = EW.PRODUCTS;
+let range = 7;
+const startOf = back => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return +d; };
+function stats(list, from, to) {
+  const os = list.filter(o => o.ts >= from && o.ts < to);
+  const rev = os.reduce((a, o) => a + o.total, 0), prof = os.reduce((a, o) => a + o.profit, 0), ad = os.reduce((a, o) => a + o.ad, 0);
+  return { os, rev, prof, ad, n: os.length, aov: os.length ? rev / os.length : 0, margin: rev ? prof / rev : 0, roas: ad ? rev / ad : 0 };
+}
+// tooltip
+const tip = $("#tip");
+const show = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY - tip.offsetHeight - 12) + "px"; };
+const hide = () => tip.style.opacity = 0;
+const bindTips = svg => svg.querySelectorAll("[data-tip]").forEach(h => { h.onmousemove = e => show(e, h.dataset.tip); h.onmouseleave = hide; h.onfocus = () => { const r = h.getBoundingClientRect(); show({ clientX: r.left + r.width / 2, clientY: r.top }, h.dataset.tip); }; h.onblur = hide; });
+const nice = v => { const p = 10 ** Math.floor(Math.log10(v || 1)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+const bar = (x, y, w, h, fill) => h <= 0 ? "" : `<path d="M${x} ${y + h}V${y + Math.min(4, h)}q0-4 4-4h${w - 8}q4 0 4 4V${y + h}Z" fill="${fill}"/>`; // rounded top, flat on baseline
+
+function render() {
+  const all = EW.all(), now = Date.now(), from = startOf(range - 1), cur = stats(all, from, now + 1);
+  const prev = range < 14 ? stats(all, startOf(2 * range - 1), from) : null;
+  const delta = (a, b, pct = true) => { if (!prev || !b) return `<small>&nbsp;</small>`; const d = pct ? (a - b) / Math.abs(b) : a - b; const up = d >= 0; return `<small class="${up ? "up" : "down"}">${up ? "▲" : "▼"} ${pct ? Math.abs(d * 100).toFixed(0) + "%" : (Math.abs(d) * 100).toFixed(1) + " pts"} <span style="font-weight:500;color:inherit;opacity:.8">vs prev. ${range === 1 ? "day" : range + " days"}</span></small>`; };
+  $("#kpis").innerHTML = [
+    ["Revenue", M(cur.rev), delta(cur.rev, prev?.rev)], ["Net profit", M(cur.prof), delta(cur.prof, prev?.prof), "hero"],
+    ["Orders", cur.n, delta(cur.n, prev?.n)], ["Avg. order value", M(cur.aov, 2), delta(cur.aov, prev?.aov)],
+    ["Profit margin", (cur.margin * 100).toFixed(1) + "%", delta(cur.margin, prev?.margin, false)], ["Return on ad spend", cur.roas.toFixed(1) + "×", delta(cur.roas, prev?.roas)],
+  ].map(([k, v, d, c]) => `<div class="kpi ${c || ""}"><span>${k}</span><b>${v}</b>${d}</div>`).join("");
+
+  // revenue & profit by day (same unit, one axis)
+  const days = []; for (let i = Math.max(range, 7) - 1; i >= 0; i--) { const s = startOf(i), st = stats(all, s, s + 864e5); days.push({ d: new Date(s), ...st }); }
+  const S = innerWidth < 600 ? 1.9 : 1; // mobile: bigger labels need bigger margins
+  const W = 720, H = 250 + 30 * (S - 1), l = 44 * S, b = 26 * S, t = 10 * S, ph = H - b - t, max = nice(Math.max(...days.map(d => d.rev)));
+  const gw = (W - l) / days.length, bw = Math.min(22, (gw - 10) / 2);
+  let g = ""; for (let k = 0; k <= 4; k++) { const y = t + ph - ph * k / 4; g += `<line x1="${l}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${l - 8}" y="${y + 4}" text-anchor="end">${M(max * k / 4)}</text>`; }
+  days.forEach((d, i) => {
+    const x = l + gw * i + (gw - bw * 2 - 2) / 2, hr = d.rev / max * ph, hp = Math.max(0, d.prof) / max * ph;
+    g += bar(x, t + ph - hr, bw, hr, "var(--series-1)") + bar(x + bw + 2, t + ph - hp, bw, hp, "var(--series-3)");
+    if (i % (days.length > 7 ? 2 : 1) === 0 || i === days.length - 1) g += `<text x="${l + gw * i + gw / 2}" y="${H - 6}" text-anchor="middle">${d.d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</text>`;
+    g += `<rect class="hit" x="${l + gw * i}" y="${t}" width="${gw}" height="${ph}" tabindex="0" data-tip="<b>${d.d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</b><br>Revenue ${M(d.rev, 2)}<br>Profit ${M(d.prof, 2)}<br>${d.n} orders"/>`;
+  });
+  $("#cDay").setAttribute("viewBox", `0 0 ${W} ${H}`); $("#cDay").innerHTML = g; bindTips($("#cDay"));
+  $("#tDay").innerHTML = `<table><tr><th>Day</th><th>Orders</th><th>Revenue</th><th>Profit</th></tr>${days.map(d => `<tr><td>${d.d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td><td>${d.n}</td><td>${M(d.rev, 2)}</td><td>${M(d.prof, 2)}</td></tr>`).join("")}</table>`;
+
+  // orders by hour
+  const hours = Array.from({ length: 16 }, (_, i) => i + 8), cnt = hours.map(h => cur.os.filter(o => new Date(o.ts).getHours() === h).length);
+  const peak = cnt.indexOf(Math.max(...cnt)), HW = 720, HH = 220 + 30 * (S - 1), hl = 30, hph = HH - 26 * S - 22 * S, hmax = Math.max(1, ...cnt), cw = (HW - hl) / hours.length;
+  let h2 = `<line x1="${hl}" x2="${HW}" y1="${22 * S + hph}" y2="${22 * S + hph}" stroke="var(--grid)"/>`;
+  hours.forEach((h, i) => { const hh = cnt[i] / hmax * hph, x = hl + cw * i + cw * .18, w = cw * .64;
+    h2 += bar(x, 22 * S + hph - hh, w, hh, i === peak ? "var(--series-1)" : "var(--muted-bar)");
+    if (i % 2 === 0) h2 += `<text x="${x + w / 2}" y="${HH - 6}" text-anchor="middle">${h % 12 || 12}${h < 12 ? "a" : "p"}</text>`;
+    if (i === peak && cnt[i]) h2 += `<text class="lbl" x="${x + w / 2}" y="${22 * S + hph - hh - 6}" text-anchor="middle">Peak · ${cnt[i]}</text>`;
+    h2 += `<rect class="hit" x="${hl + cw * i}" y="0" width="${cw}" height="${22 * S + hph}" tabindex="0" data-tip="<b>${h % 12 || 12}:00 ${h < 12 ? "AM" : "PM"}</b><br>${cnt[i]} orders"/>`; });
+  $("#cHour").setAttribute("viewBox", `0 0 ${HW} ${HH}`); $("#cHour").innerHTML = h2; bindTips($("#cHour"));
+  $("#tHour").innerHTML = `<table><tr><th>Hour</th><th>Orders</th></tr>${hours.map((h, i) => `<tr><td>${h}:00</td><td>${cnt[i]}</td></tr>`).join("")}</table>`;
+
+  // revenue by product (single measure, one color, direct labels)
+  const rp = Object.keys(P).map(k => ({ k, v: cur.os.reduce((a, o) => a + o.items.filter(i => i.sku === k).reduce((s, i) => s + P[k].price * i.qty, 0), 0) })).sort((a, b) => b.v - a.v);
+  const tot = rp.reduce((a, r) => a + r.v, 0) || 1, pmax = rp[0].v || 1;
+  $("#cProd").innerHTML = rp.map((r, i) => { const y = 8 + i * 46, w = r.v / pmax * 250; return `<text class="lbl" x="0" y="${y + 12}">${P[r.k].name}</text><rect x="0" y="${y + 20}" width="${Math.max(2, w)}" height="14" rx="4" fill="var(--series-1)"/><text x="${w + 8}" y="${y + 31}">${M(r.v)} · ${(r.v / tot * 100).toFixed(0)}%</text><rect class="hit" x="0" y="${y}" width="420" height="40" tabindex="0" data-tip="<b>${P[r.k].name}</b><br>${M(r.v, 2)} revenue"/>`; }).join("");
+  bindTips($("#cProd"));
+
+  // insights, all computed
+  const trioProf = cur.os.filter(o => o.items.some(i => i.sku === "trio")), trioShare = cur.prof ? trioProf.reduce((a, o) => a + o.profit, 0) / cur.prof : 0;
+  const free = cur.n ? cur.os.filter(o => o.subtotal >= EW.FREE_SHIP).length / cur.n : 0;
+  const aovFree = (f => f.length ? f.reduce((a, o) => a + o.total, 0) / f.length : 0)(cur.os.filter(o => o.subtotal >= EW.FREE_SHIP));
+  const aovBelow = (f => f.length ? f.reduce((a, o) => a + o.total, 0) / f.length : 0)(cur.os.filter(o => o.subtotal < EW.FREE_SHIP));
+  $("#ins").innerHTML = cur.n ? `
+    <div class="in"><i>🎁</i><div><b>Trio orders bring ${(trioShare * 100).toFixed(0)}% of profit</b><span>Keep the bundle on the first screen and in every ad.</span></div></div>
+    <div class="in"><i>🚚</i><div><b>${(free * 100).toFixed(0)}% of orders reach free shipping</b><span>Those orders average ${M(aovFree, 2)} vs ${M(aovBelow, 2)} below $60 — the cart bar is doing its job.</span></div></div>
+    <div class="in"><i>⏰</i><div><b>Most orders come around ${hours[peak] % 12 || 12} ${hours[peak] < 12 ? "AM" : "PM"}</b><span>Schedule ads and posts an hour before the peak.</span></div></div>
+    <div class="in"><i>📈</i><div><b>Every $1 of ads returns ${M(cur.roas, 2)} in revenue</b><span>Profit after ads: ${M(cur.prof)} (${(cur.margin * 100).toFixed(0)}% margin).</span></div></div>` : `<div class="in"><i>☕</i><div><b>No orders yet today</b><span>Place one on the demo store and watch it appear.</span></div></div>`;
+  $("#feed").innerHTML = cur.os.slice(0, 5).map(o => `<li><div>${o.name}${o.source === "store" ? '<span class="new">NEW</span>' : ""}<br><span>${EW.itemsText(o)}</span></div><div style="text-align:right">${M(o.total, 2)}<br><span>${new Date(o.ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div></li>`).join("");
+}
+document.querySelectorAll(".seg button").forEach(btn => btn.onclick = () => { range = +btn.dataset.r; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === btn)); render(); });
+render();
+addEventListener("storage", render);
+</script>
+</body>
+</html>

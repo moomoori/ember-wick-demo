@@ -1,0 +1,22 @@
+:root{
+  --ink:#231a14;--sub:#6e5f53;--mute:#a29587;--line:#ebe2d6;--cream:#f7f1e8;--paper:#fffdf9;
+  --ember:#c4562b;--ember-d:#9f421f;--gold:#d9a441;--sage:#5f7d6e;
+  --serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.6 var(--sans);color:var(--ink);background:var(--cream)}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px;border-radius:6px}
+
+/* concept banner + the 3-screen switcher shared by all pages */
+.demo{background:var(--ink);color:#eadfcf;font-size:13px;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.demo b{color:#fff;font-weight:600}
+.steps{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:3px;border-radius:99px}
+.steps a{display:flex;align-items:center;gap:6px;text-decoration:none;padding:4px 12px;border-radius:99px;color:#cdbfae;font-weight:500;white-space:nowrap}
+.steps a i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.12)}
+.steps a[aria-current=page]{background:#fff;color:var(--ink)}
+.steps a[aria-current=page] i{background:var(--ember);color:#fff}
+@media (max-width:640px){.demo>span{display:none}.steps a{padding:4px 9px;font-size:12px}}
